@@ -16,10 +16,14 @@ UnamMotorsport
 const int potPin= 35;
 int potValor = 0; 
 int porcentaje = 0; //Guardaremos el valor traducido de 0 - 100
+const uint16_t dataTxTimeInterval = 500;   // Es la frecuencia para transmitir los datos
+AsyncWebServer server(80);    //Este objeto servirá a la página web, cuando entre a la IP del ESP32 
+WebSocketsServer websockets(81);  //Por aquí enviará el ESP32 los datos en tiempo real hacia la página web
 
 
 void setup() {
-  Serial.begin(9600);
+  pinMode(potPin, INPUT);
+  Serial.begin(115200);
   delay(1000);
 }
 
