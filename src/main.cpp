@@ -11,14 +11,38 @@ UnamMotorsport
 #include <SPIFFS.h>       //Guardar archivos dentro de la placa 
 #include <WebSocketsServer.h>    //Comunicacion WebSockets 
 
-
-
 const int potPin= 35;
 int potValor = 0; 
-int porcentaje = 0; //Guardaremos el valor traducido de 0 - 100
 const uint16_t dataTxTimeInterval = 500;   // Es la frecuencia para transmitir los datos
-AsyncWebServer server(80);    //Este objeto servirá a la página web, cuando entre a la IP del ESP32 
+AsyncWebServer server(80);    //Crea un servidor web
 WebSocketsServer websockets(81);  //Por aquí enviará el ESP32 los datos en tiempo real hacia la página web
+
+// --- CALLBACK DE WEBSOCKETS ---
+void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length){
+  switch (type) 
+  {
+    case WStype_DISCONNECTED:
+      Serial.printf("[%u] Desconectado!\n", num);
+      break;
+
+    case WStype_CONNECTED: {
+      IPAddress ip = websockets.remoteIP(num);
+      Serial.printf("[%u] Conectado en %d.%d.%d.%d url: %s\n", num, ip[0], ip[1], ip[2], ip[3], payload);
+      
+      // Enviar mensaje de confirmación ya esta conectado
+      websockets.sendTXT(num, "Conectado en servidor:");
+    }
+    break;
+  }
+  
+}
+
+void notFound(AsyncWebServerRequest *request) {
+  Serial.print("404 -> ");
+  Serial.println(request->url());
+
+  request->send(404, "text/plain", "Pagina No encontrada");
+}
 
 
 void setup() {
@@ -35,17 +59,37 @@ void setup() {
     return;
   }
 
+  File file = SPIFFS.open("/index.html");
+
+if (!file) {
+    Serial.println("NO EXISTE index.html");
+} else {
+    Serial.println("index.html encontrado");
+    file.close();
+}
+
   // Configurar la ruta raíz para servir el archivo index.html desde SPIFFS
   server.on("/", HTTP_GET, [](AsyncWebServerRequest *request) {
+
+  if (SPIFFS.exists("/index.html")) {
+    Serial.println("index.html SI existe");
     request->send(SPIFFS, "/index.html", "text/html");
-  });
+  } else {
+    Serial.println("index.html NO existe");
+    request->send(200, "text/plain", "No existe index.html");
+  }
 
+});
 
+server.serveStatic("/", SPIFFS, "/");
+
+  server.onNotFound(notFound);
   // Iniciar el servidor web
   server.begin();
-
-  // Iniciar el servidor WebSocket
+  Serial.println("Servidor HTTP iniciado");
+   //Iniciar el servidor WebSocket
   websockets.begin();
+  websockets.onEvent(webSocketEvent);
 }
 
 void loop() {
@@ -57,11 +101,11 @@ void loop() {
     prevMillis = millis();
 
     // 1. Leer potenciometro 
-    int potValue = analogRead(potPin);
-    potValue = map(potValue, 0, 4095, 0, 100); // Escalar a porcentaje (0-100%)
+    potValor = analogRead(potPin);
+    potValor = map(potValor, 0, 4095, 0, 100); // Escalar a porcentaje (0-100%)
 
     // 2. Crear la variable 'data' en formato JSON
-    String data = "{\"potentiometer\": " + String(potValue) + "}";
+    String data = "{\"potentiometer\": " + String(potValor) + "}";
 
     // 3. Transmitir por WebSocket a la página web
     websockets.broadcastTXT(data);
@@ -70,27 +114,6 @@ void loop() {
     Serial.println(data);
   }
 }
-
-// --- CALLBACK DE WEBSOCKETS ---
-void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length) {
-  switch (type) {
-    case WStype_DISCONNECTED:
-      Serial.printf("[%u] Desconectado!\n", num);
-      break;
-
-    case WStype_CONNECTED: {
-      IPAddress ip = websockets.remoteIP(num);
-      Serial.printf("[%u] Conectado en %d.%d.%d.%d url: %s\n", num, ip[0], ip[1], ip[2], ip[3], payload);
-      
-      // Enviar mensaje de confirmación ya esta conectado
-      websockets.sendTXT(num, "Conectado en servidor:");
-      break;
-    }
-  }
-  
-
-
-
 
 
 

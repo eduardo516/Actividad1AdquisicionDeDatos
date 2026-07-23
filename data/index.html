@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servidor Actividad 1</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card" id="distance" data-value="94">
+            <div class="box">
+                <div class="percent">
+                    <svg>
+                        <circle cx="70" cy="70" r="70"></circle>
+                        <circle cx="70" cy="70" r="70"></circle>
+                    </svg>
+                    <div class="number">
+                        <h2>90<span>%</span></h2>
+                    </div>
+                </div>
+                <h2 class="text">Sensor 1</h2>
+                </div>
+    </div>
+   
+    <div class="card" id="potentiometer" data-value="50">
+        <div class="box">
+            <div class="percent">
+                <svg>
+                    <circle cx="70" cy="70" r="70"></circle>
+                    <circle cx="70" cy="70" r="70"></circle>
+                </svg>
+                <div class="number">
+                    <h2>60<span>%</span></h2>
+                </div>
+            </div>
+            <h2 class="text">Sensor 2</h2>
+        </div>
+    </div>
+
+    <!-- <button onclick="updateCardPercentage()">Random</button> -->
+    </div>
+</body>
+
+<script>
+
+    let ws = new WebSocket('ws://' + window.location.hostname + ':81/');
+    ws.onmessage = function (event)
+    {
+
+        var data = JSON.parse(event.data);
+
+    
+        updateCardPercentage("potentiometer", data.potentiometer, "%");
+
+    };
+
+    function updateCardPercentage(cardId, value, unit)
+    {
+        const card = document.getElementById(cardId);
+        // const text = card.querySelector('.text');
+        const text = card.querySelector('.number>h2');
+        const circle = card.querySelector('svg circle:nth-child(2)');
+        // Update card text value and unit
+        text.innerHTML = `${value}<span>${unit}</span>`;
+
+        // Calculate new circle progress bar values
+        const radius = circle.r.baseVal.value;
+        const circumference = radius * 2 * Math.PI;
+
+
+        if (cardId === "potentiometer")
+        {
+            // Update circle progress bar color and offset
+            const offset = circumference - (value / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+
+            if (value >= 80)
+            {
+                circle.style.stroke = '#00ff43';
+            } else if (value >= 40)
+            {
+                circle.style.stroke = '#41c2c3';
+            } else
+            {
+                circle.style.stroke = '#ff04f7';
+            }
+        }
+       
+     
+
+        // Update data-value attribute
+        card.setAttribute('data-value', value);
+    }
+    function getRandomPercentage()
+    {
+        return Math.floor(Math.random() * 101);
+    }
+</script>
+
+</html>
