@@ -60,20 +60,20 @@
     function updateCardPercentage(cardId, value, unit)
     {
         const card = document.getElementById(cardId);
-        // const text = card.querySelector('.text');
+     // constante texto = card.querySelector('.text');
         const text = card.querySelector('.number>h2');
         const circle = card.querySelector('svg circle:nth-child(2)');
-        // Update card text value and unit
+        // Actualizar el valor del texto de la tarjeta y la unidad
         text.innerHTML = `${value}<span>${unit}</span>`;
 
-        // Calculate new circle progress bar values
+        // Calcular los nuevos valores de la barra de progreso circular
         const radius = circle.r.baseVal.value;
         const circumference = radius * 2 * Math.PI;
 
 
         if (cardId === "potentiometer")
         {
-            // Update circle progress bar color and offset
+            // Actualizar el color y el desplazamiento de la barra de progreso circular
             const offset = circumference - (value / 100) * circumference;
             circle.style.strokeDashoffset = offset;
 
@@ -91,7 +91,7 @@
        
      
 
-        // Update data-value attribute
+        // Actualizar el atributo data-value
         card.setAttribute('data-value', value);
     }
     function getRandomPercentage()
