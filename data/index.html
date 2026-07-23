@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Servidor Actividad 1</title>
-    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
     <div class="container">
-        <div class="card" id="distance" data-value="94">
+        <div class="card" id="Sensor1" data-value="94">
             <div class="box">
                 <div class="percent">
                     <svg>
@@ -18,14 +18,14 @@
                         <circle cx="70" cy="70" r="70"></circle>
                     </svg>
                     <div class="number">
-                        <h2>90<span>%</span></h2>
+                        <h2>0<span>%</span></h2>
                     </div>
                 </div>
                 <h2 class="text">Sensor 1</h2>
                 </div>
     </div>
    
-    <div class="card" id="potentiometer" data-value="50">
+    <div class="card" id="Sensor2" data-value="50">
         <div class="box">
             <div class="percent">
                 <svg>
@@ -33,14 +33,13 @@
                     <circle cx="70" cy="70" r="70"></circle>
                 </svg>
                 <div class="number">
-                    <h2>60<span>%</span></h2>
+                    <h2>0<span>%</span></h2>
                 </div>
             </div>
             <h2 class="text">Sensor 2</h2>
         </div>
     </div>
 
-    <!-- <button onclick="updateCardPercentage()">Random</button> -->
     </div>
 </body>
 
@@ -51,11 +50,21 @@
     {
 
         var data = JSON.parse(event.data);
+        // Actualiza el Potenciómetro 1 (por ejemplo, id="potentiometer")
+    if (data.potentiometer !== undefined) {
+        updateCardPercentage("Sensor1", data.potentiometer, "%");
+    }
+
+    // Actualiza el Potenciómetro 2 (por ejemplo, id="distance")
+    if (data.potentiometer2 !== undefined) {
+        updateCardPercentage("Sensor2", data.potentiometer2, "%");
+    }
+};
 
     
-        updateCardPercentage("potentiometer", data.potentiometer, "%");
+        
 
-    };
+    
 
     function updateCardPercentage(cardId, value, unit)
     {
@@ -71,7 +80,7 @@
         const circumference = radius * 2 * Math.PI;
 
 
-        if (cardId === "potentiometer")
+        if (cardId === "Sensor1")
         {
             // Actualizar el color y el desplazamiento de la barra de progreso circular
             const offset = circumference - (value / 100) * circumference;
@@ -79,15 +88,35 @@
 
             if (value >= 80)
             {
-                circle.style.stroke = '#00ff43';
+                circle.style.stroke = '#ff0000';
             } else if (value >= 40)
             {
-                circle.style.stroke = '#41c2c3';
+                circle.style.stroke = '#ffb700';
             } else
             {
-                circle.style.stroke = '#ff04f7';
+                circle.style.stroke = '#04ff64';
             }
         }
+
+        if (cardId === "Sensor2")
+{
+    // Escala 0-50
+    const offset = circumference - (value / 50) * circumference;
+    circle.style.strokeDashoffset = offset;
+
+    if (value >= 40)
+    {
+        circle.style.stroke = '#ff0000';
+    }
+    else if (value >= 20)
+    {
+        circle.style.stroke = '#ffb700';
+    }
+    else
+    {
+        circle.style.stroke = '#04ff64';
+    }
+}
        
      
 

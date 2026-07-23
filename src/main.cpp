@@ -9,10 +9,14 @@ UnamMotorsport
 #include <WiFi.h>   //Libreria base del esp32 para gestionar la conectividad de red 
 #include <ESPAsyncWebServer.h> //Crea un servidor web asincrono 
 #include <SPIFFS.h>       //Guardar archivos dentro de la placa 
-#include <WebSocketsServer.h>    //Comunicacion WebSockets 
+#include <WebSocketsServer.h>    //Comunicacion WebSockets  
 
+unsigned long inicioFalla = 0;
+bool fallaDetectada = false;
 const int potPin= 35;
+const int potPin2 = 32;
 int potValor = 0; 
+int potValor2 = 0;
 const uint16_t dataTxTimeInterval = 500;   // Es la frecuencia para transmitir los datos
 AsyncWebServer server(80);    //Crea un servidor web
 WebSocketsServer websockets(81);  //Por aquí enviará el ESP32 los datos en tiempo real hacia la página web
@@ -47,6 +51,7 @@ void notFound(AsyncWebServerRequest *request) {
 
 void setup() {
   pinMode(potPin, INPUT);
+  pinMode(potPin2, INPUT);
   Serial.begin(115200);
   // Configurar el ESP32 en modo Punto de Acceso (Access Point)
   WiFi.softAP("EduardoBautista", "");
@@ -100,18 +105,46 @@ void loop() {
   if (millis() - prevMillis >= dataTxTimeInterval) {
     prevMillis = millis();
 
-    // 1. Leer potenciometro 
+    // 1. Leer potenciometros
     potValor = analogRead(potPin);
     potValor = map(potValor, 0, 4095, 0, 100); // Escalar a porcentaje (0-100%)
 
+    potValor2 = analogRead(potPin2);
+    potValor2 = map(potValor2, 0, 4095, 0, 50); // Escalar a porcentaje (0-100%)
+
     // 2. Crear la variable 'data' en formato JSON
-    String data = "{\"potentiometer\": " + String(potValor) + "}";
+    String data = "{\"potentiometer\": " + String(potValor) + ",\"potentiometer2\":" + String(potValor2) + "}";
 
     // 3. Transmitir por WebSocket a la página web
     websockets.broadcastTXT(data);
 
     // 4. Mostrar en la consola serie
+    Serial.println("");
     Serial.println(data);
+
+ int esperado = potValor / 2;
+
+if (abs(potValor2 - esperado) > 5)
+{
+    if (!fallaDetectada)
+    {
+        fallaDetectada = true;
+        inicioFalla = millis();
+    }
+
+    if (millis() - inicioFalla >= 100)
+    {
+        
+        Serial.println("FALLA CONFIRMADA, Apaga el motor");
+        
+    }
+}
+else
+{
+   
+    Serial.println("Sistema funcionando correctamente");
+    fallaDetectada = false;
+}
   }
 }
 

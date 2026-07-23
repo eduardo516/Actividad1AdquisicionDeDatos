@@ -141,17 +141,17 @@ svg circle:nth-child(2) {
 
 .card:nth-child(1) svg circle:nth-child(2) {
     stroke-dashoffset: calc(440px - (440px * 90) / 100);
-    stroke: #00ff43;
+    stroke: #ff0000;
 }
 
 .card:nth-child(2) svg circle:nth-child(2) {
     stroke-dashoffset: calc(440px - (440px * 85) / 100);
-    stroke: #00a1ff;
+    stroke: #ffb700;
 }
 
 .card:nth-child(3) svg circle:nth-child(2) {
     stroke-dashoffset: calc(440px - (440px * 60) / 100);
-    stroke: #ff04f7;
+    stroke: #04ff64;
 }
 
 @media (max-width: 991px) {
